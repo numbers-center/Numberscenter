@@ -1,0 +1,8 @@
+{
+  "name": "Numbers Center — Chiroyli raqamlar",
+  "description": "Chiroyli telefon raqamlari markazi, Telegram bot orqali tezkor kod bilan kirish va to'liq bot boshqaruv paneli.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

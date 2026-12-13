@@ -1,0 +1,410 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPhone9(p) {
+      return p is string && p.size() == 9 && p.matches('^[0-9]{9}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'zokirov.cx@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOp(op) {
+      return op is string && op.size() >= 4 && op.size() <= 20 &&
+        op in ['Ucell', 'Beeline', 'Uzmobile', 'Mobiuz', 'Humans'];
+    }
+
+    function isValidCat(cat) {
+      return cat is string && cat.size() >= 4 && cat.size() <= 12 &&
+        cat in ['simple', 'bronza', 'silver', 'gold'];
+    }
+
+    function isValidSimNumber(data) {
+      return data.keys().hasAll(['num', 'op', 'price', 'sold', 'resv', 'cat', 'tar', 'ts', 'updatedAt']) &&
+        data.keys().hasOnly(['num', 'op', 'price', 'sold', 'resv', 'cat', 'tar', 'ts', 'updatedAt']) &&
+        isValidPhone9(data.num) &&
+        isValidOp(data.op) &&
+        data.price is number && data.price >= 0 && data.price <= 1000000000 &&
+        data.sold is bool &&
+        data.resv is bool &&
+        isValidCat(data.cat) &&
+        data.tar is string && data.tar.size() <= 128 &&
+        data.ts is number && data.ts >= 0 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTariff(data) {
+      return data.keys().hasAll(['id', 'op', 'name', 'gb', 'unl', 'min', 'umin', 'sms', 'usms', 'price', 'apps', 'night', 'ts', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'op', 'name', 'gb', 'unl', 'min', 'umin', 'sms', 'usms', 'price', 'apps', 'night', 'ts', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidOp(data.op) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.gb is number && data.gb >= 0 && data.gb <= 100000 &&
+        data.unl is bool &&
+        data.min is number && data.min >= 0 && data.min <= 1000000 &&
+        data.umin is bool &&
+        data.sms is number && data.sms >= 0 && data.sms <= 1000000 &&
+        data.usms is bool &&
+        data.price is number && data.price >= 0 && data.price <= 100000000 &&
+        data.apps is list && data.apps.size() <= 25 &&
+        (data.apps.size() == 0 || (data.apps[0] is string && data.apps[0].size() <= 40)) &&
+        data.night is bool &&
+        data.ts is number && data.ts >= 0 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['tg', 'phone', 'ch', 'pickupAddress', 'updatedAt']) &&
+        data.keys().hasOnly(['tg', 'phone', 'ch', 'pickupAddress', 'updatedAt']) &&
+        data.tg is string && data.tg.size() <= 100 &&
+        data.phone is string && data.phone.size() <= 40 &&
+        data.ch is string && data.ch.size() <= 200 &&
+        data.pickupAddress is string && data.pickupAddress.size() <= 250 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'num', 'op', 'cat', 'number_price', 'tariff_id',
+          'tariff_name', 'tariff_price', 'customer_name', 'customer_phone',
+          'delivery_type', 'delivery_fee', 'note', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerUid', 'num', 'op', 'cat', 'number_price', 'tariff_id',
+          'tariff_name', 'tariff_price', 'customer_name', 'customer_phone',
+          'delivery_type', 'delivery_fee', 'note', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerUid) &&
+        isValidPhone9(data.num) &&
+        isValidOp(data.op) &&
+        isValidCat(data.cat) &&
+        data.number_price is number && data.number_price >= 0 && data.number_price <= 1000000000 &&
+        data.tariff_id is string && data.tariff_id.size() <= 128 &&
+        data.tariff_name is string && data.tariff_name.size() <= 100 &&
+        data.tariff_price is number && data.tariff_price >= 0 && data.tariff_price <= 100000000 &&
+        data.customer_name is string && data.customer_name.size() >= 1 && data.customer_name.size() <= 100 &&
+        isValidPhone9(data.customer_phone) &&
+        data.delivery_type is string && data.delivery_type in ['delivery', 'pickup'] &&
+        data.delivery_fee is number && data.delivery_fee == 0 &&
+        data.note is string && data.note.size() <= 500 &&
+        data.status is string && data.status in ['new', 'confirmed', 'completed', 'cancelled'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserFavorite(data) {
+      return data.keys().hasAll(['ownerUid', 'num', 'createdAt']) &&
+        data.keys().hasOnly(['ownerUid', 'num', 'createdAt']) &&
+        isValidId(data.ownerUid) &&
+        isValidPhone9(data.num) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserPrivateProfile(data) {
+      return data.keys().hasAll(['ownerUid', 'phone', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUid', 'phone', 'updatedAt']) &&
+        isValidId(data.ownerUid) &&
+        isValidPhone9(data.phone) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBotButton(data) {
+      return data.keys().hasAll(['id', 'label', 'type', 'url', 'response_text', 'row_num', 'row_order', 'is_active', 'created_at']) &&
+        data.keys().hasOnly(['id', 'label', 'type', 'url', 'response_text', 'row_num', 'row_order', 'is_active', 'created_at']) &&
+        isValidId(data.id) &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+        data.type is string && data.type in ['reply', 'inline_url', 'inline_callback', 'inline_webapp'] &&
+        data.url is string && data.url.size() <= 300 &&
+        data.response_text is string && data.response_text.size() <= 2000 &&
+        data.row_num is number && data.row_num >= 1 && data.row_num <= 20 &&
+        data.row_order is number && data.row_order >= 0 && data.row_order <= 100 &&
+        data.is_active is number && (data.is_active == 0 || data.is_active == 1) &&
+        data.created_at is number && data.created_at >= 0;
+    }
+
+    function isValidMandatoryChannel(data) {
+      return data.keys().hasAll(['id', 'title', 'chat_id', 'invite_link', 'is_active', 'created_at']) &&
+        data.keys().hasOnly(['id', 'title', 'chat_id', 'invite_link', 'is_active', 'created_at']) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.chat_id is string && data.chat_id.size() >= 1 && data.chat_id.size() <= 120 &&
+        data.invite_link is string && data.invite_link.size() >= 1 && data.invite_link.size() <= 300 &&
+        data.is_active is number && (data.is_active == 0 || data.is_active == 1) &&
+        data.created_at is number && data.created_at >= 0;
+    }
+
+    function isValidBotUser(data) {
+      return data.keys().hasAll(['chat_id', 'username', 'first_name', 'last_name', 'is_blocked', 'created_at', 'last_seen_at']) &&
+        data.keys().hasOnly(['chat_id', 'phone', 'username', 'first_name', 'last_name', 'is_blocked', 'created_at', 'last_seen_at']) &&
+        data.chat_id is string && data.chat_id.size() >= 1 && data.chat_id.size() <= 64 &&
+        (!('phone' in data) || data.phone == null || isValidPhone9(data.phone)) &&
+        data.username is string && data.username.size() <= 100 &&
+        data.first_name is string && data.first_name.size() <= 100 &&
+        data.last_name is string && data.last_name.size() <= 100 &&
+        data.is_blocked is number && (data.is_blocked == 0 || data.is_blocked == 1) &&
+        data.created_at is number && data.created_at >= 0 &&
+        data.last_seen_at is number && data.last_seen_at >= 0;
+    }
+
+    function isValidBroadcast(data) {
+      return data.keys().hasAll(['id', 'text', 'button_label', 'button_url', 'target', 'total_count', 'sent_count', 'failed_count', 'created_at']) &&
+        data.keys().hasOnly(['id', 'text', 'button_label', 'button_url', 'target', 'total_count', 'sent_count', 'failed_count', 'created_at']) &&
+        isValidId(data.id) &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 4000 &&
+        data.button_label is string && data.button_label.size() <= 80 &&
+        data.button_url is string && data.button_url.size() <= 300 &&
+        data.target is string && data.target in ['all', 'verified'] &&
+        data.total_count is number && data.total_count >= 0 &&
+        data.sent_count is number && data.sent_count >= 0 &&
+        data.failed_count is number && data.failed_count >= 0 &&
+        data.created_at is number && data.created_at >= 0;
+    }
+
+    function isValidBotConfig(data) {
+      return data.keys().hasAll(['welcome_message', 'bot_enabled', 'require_subscription', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'welcome_message', 'contact_request_message', 'contact_button_text',
+          'otp_message_template', 'otp_ttl_minutes', 'phone_mismatch_message',
+          'sub_message', 'sub_check_button_text', 'sub_success_message',
+          'sub_fail_message', 'help_message', 'fallback_message',
+          'menu_header_message', 'web_button_text', 'web_button_url',
+          'show_web_button', 'require_subscription', 'notify_admin_orders',
+          'bot_enabled', 'bot_commands', 'updatedAt'
+        ]) &&
+        data.welcome_message is string && data.welcome_message.size() <= 2000 &&
+        data.bot_enabled is bool &&
+        data.require_subscription is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    match /numbers/{numId} {
+      allow get: if isValidId(numId) && isVerifiedUser() && (existing().sold == false || isAdmin());
+      allow list: if isVerifiedUser() && (existing().sold == false || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(numId) && isValidSimNumber(incoming()) &&
+        incoming().num == numId && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(numId) && isValidSimNumber(incoming()) &&
+        isAdmin() &&
+        incoming().num == existing().num &&
+        incoming().ts == existing().ts &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['op', 'price', 'sold', 'resv', 'cat', 'tar', 'updatedAt']);
+      allow delete: if isValidId(numId) && isAdmin();
+    }
+
+    match /tariffs/{tariffId} {
+      allow get: if isValidId(tariffId) && isVerifiedUser();
+      allow list: if isVerifiedUser();
+      allow create: if isVerifiedUser() && isValidId(tariffId) && isValidTariff(incoming()) &&
+        incoming().id == tariffId && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(tariffId) && isValidTariff(incoming()) &&
+        isAdmin() &&
+        incoming().id == existing().id &&
+        incoming().ts == existing().ts &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['op', 'name', 'gb', 'unl', 'min', 'umin', 'sms', 'usms', 'price', 'apps', 'night', 'updatedAt']);
+      allow delete: if isValidId(tariffId) && isAdmin();
+    }
+
+    match /site_settings/{settingId} {
+      allow get: if isValidId(settingId) && isVerifiedUser();
+      allow list: if isVerifiedUser();
+      allow create, update: if isVerifiedUser() && isValidId(settingId) && isValidSiteSettings(incoming()) &&
+        incoming().updatedAt == request.time && isAdmin();
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (isAdmin() || (isVerifiedUser() && existing().ownerUid == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && existing().ownerUid == request.auth.uid);
+      allow create: if isVerifiedUser() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().id == orderId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/numbers/$(incoming().num));
+      allow update: if isVerifiedUser() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().ownerUid == request.auth.uid &&
+            existing().status != 'completed' &&
+            existing().status != 'cancelled' &&
+            incoming().status == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    match /users/{userId}/private/{docId} {
+      allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+      allow list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidId(userId) && isValidId(docId) &&
+        isValidUserPrivateProfile(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) && isValidId(userId) && isValidId(docId) &&
+        isValidUserPrivateProfile(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'updatedAt']);
+      allow delete: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /users/{userId}/favorites/{numId} {
+      allow get: if isValidId(userId) && isValidId(numId) && isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidId(numId) &&
+        isValidUserFavorite(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().num == numId &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/numbers/$(numId));
+      allow update: if false;
+      allow delete: if isValidId(userId) && isValidId(numId) && isOwner(userId);
+    }
+
+    match /bot_config/{configId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isValidId(configId) && isValidBotConfig(incoming()) &&
+        incoming().updatedAt == request.time && isAdmin();
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    match /bot_buttons/{buttonId} {
+      allow get: if isValidId(buttonId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(buttonId) && isValidBotButton(incoming()) && isAdmin();
+      allow delete: if isValidId(buttonId) && isAdmin();
+    }
+
+    match /mandatory_channels/{channelId} {
+      allow get: if isValidId(channelId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(channelId) && isValidMandatoryChannel(incoming()) && isAdmin();
+      allow delete: if isValidId(channelId) && isAdmin();
+    }
+
+    match /bot_users/{chatId} {
+      allow get: if isValidId(chatId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(chatId) && isValidBotUser(incoming()) && isAdmin();
+      allow delete: if isValidId(chatId) && isAdmin();
+    }
+
+    match /broadcasts/{broadcastId} {
+      allow get: if isValidId(broadcastId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(broadcastId) && isValidBroadcast(incoming()) && isAdmin();
+      allow delete: if isValidId(broadcastId) && isAdmin();
+    }
+
+    function isValidAuctionLot(data) {
+      return data.keys().hasAll([
+          'id', 'num', 'op', 'cat', 'start_price', 'min_step', 'buy_now_price',
+          'current_price', 'bid_count', 'starts_at', 'ends_at', 'status', 'created_at', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'num', 'op', 'cat', 'start_price', 'min_step', 'buy_now_price',
+          'current_price', 'leader_phone', 'bid_count', 'starts_at', 'ends_at',
+          'status', 'winner_order_id', 'created_at', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidPhone9(data.num) &&
+        isValidOp(data.op) &&
+        isValidCat(data.cat) &&
+        data.start_price is number && data.start_price >= 0 && data.start_price <= 1000000000 &&
+        data.min_step is number && data.min_step >= 1000 && data.min_step <= 100000000 &&
+        data.buy_now_price is number && data.buy_now_price >= 0 && data.buy_now_price <= 1000000000 &&
+        data.current_price is number && data.current_price >= 0 && data.current_price <= 1000000000 &&
+        (!('leader_phone' in data) || data.leader_phone == null || isValidPhone9(data.leader_phone)) &&
+        data.bid_count is number && data.bid_count >= 0 &&
+        data.starts_at is number && data.starts_at >= 0 &&
+        data.ends_at is number && data.ends_at >= 0 &&
+        data.status is string && data.status in ['active', 'ended', 'cancelled'] &&
+        (!('winner_order_id' in data) || (data.winner_order_id is string && data.winner_order_id.size() <= 128)) &&
+        data.created_at is number && data.created_at >= 0 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAuctionBid(data) {
+      return data.keys().hasAll(['id', 'auction_id', 'ownerUid', 'bidder_phone', 'amount', 'created_at']) &&
+        data.keys().hasOnly(['id', 'auction_id', 'ownerUid', 'bidder_phone', 'amount', 'created_at']) &&
+        isValidId(data.id) &&
+        isValidId(data.auction_id) &&
+        isValidId(data.ownerUid) &&
+        isValidPhone9(data.bidder_phone) &&
+        data.amount is number && data.amount >= 0 && data.amount <= 1000000000 &&
+        data.created_at is number && data.created_at >= 0;
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    match /auctions/{auctionId} {
+      allow get: if isValidId(auctionId) && (isAdmin() || (isVerifiedUser() && existing().status != 'cancelled'));
+      allow list: if isAdmin() || (isVerifiedUser() && existing().status != 'cancelled');
+      allow create: if isValidId(auctionId) && isValidAuctionLot(incoming()) &&
+        incoming().id == auctionId && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isValidId(auctionId) && isValidAuctionLot(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().num == existing().num &&
+        incoming().created_at == existing().created_at &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isValidId(auctionId) && isAdmin();
+
+      match /bids/{bidId} {
+        allow get: if isValidId(auctionId) && isValidId(bidId) && (isAdmin() || (isVerifiedUser() && existing().ownerUid == request.auth.uid));
+        allow list: if isAdmin() || (isVerifiedUser() && existing().ownerUid == request.auth.uid);
+        allow create: if isValidId(auctionId) && isValidId(bidId) && isValidAuctionBid(incoming()) &&
+          incoming().id == bidId &&
+          incoming().auction_id == auctionId &&
+          isVerifiedUser() &&
+          incoming().ownerUid == request.auth.uid &&
+          exists(/databases/$(database)/documents/auctions/$(auctionId)) &&
+          get(/databases/$(database)/documents/auctions/$(auctionId)).data.status == 'active';
+        allow update: if false;
+        allow delete: if isValidId(auctionId) && isValidId(bidId) && isAdmin();
+      }
+    }
+  }
+}

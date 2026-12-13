@@ -1,0 +1,546 @@
+{
+  "entities": {
+    "SimNumber": {
+      "title": "SimNumber",
+      "description": "Catalog SIM phone number listing",
+      "type": "object",
+      "properties": {
+        "num": {
+          "type": "string",
+          "description": "9-digit Uzbekistan phone number without +998",
+          "minLength": 9,
+          "maxLength": 9,
+          "pattern": "^[0-9]{9}$"
+        },
+        "op": {
+          "type": "string",
+          "description": "Telecom operator name",
+          "enum": ["Ucell", "Beeline", "Uzmobile", "Mobiuz", "Humans"],
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "price": {
+          "type": "number",
+          "description": "Price in UZS"
+        },
+        "sold": {
+          "type": "boolean",
+          "description": "Whether the number has been sold"
+        },
+        "resv": {
+          "type": "boolean",
+          "description": "Reservation flag"
+        },
+        "cat": {
+          "type": "string",
+          "description": "Number category tier",
+          "enum": ["simple", "bronza", "silver", "gold"],
+          "minLength": 4,
+          "maxLength": 12
+        },
+        "tar": {
+          "type": "string",
+          "description": "Linked tariff ID",
+          "maxLength": 128
+        },
+        "ts": {
+          "type": "number",
+          "description": "Creation epoch milliseconds"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["num", "op", "price", "sold", "resv", "cat", "tar", "ts", "updatedAt"]
+    },
+    "Tariff": {
+      "title": "Tariff",
+      "description": "Mobile operator tariff plan",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique tariff identifier",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "op": {
+          "type": "string",
+          "description": "Telecom operator name",
+          "enum": ["Ucell", "Beeline", "Uzmobile", "Mobiuz", "Humans"],
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "name": {
+          "type": "string",
+          "description": "Tariff plan display name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "gb": {
+          "type": "number",
+          "description": "Internet data allowance in GB"
+        },
+        "unl": {
+          "type": "boolean",
+          "description": "Unlimited internet flag"
+        },
+        "min": {
+          "type": "number",
+          "description": "Voice minutes allowance"
+        },
+        "umin": {
+          "type": "boolean",
+          "description": "Unlimited minutes flag"
+        },
+        "sms": {
+          "type": "number",
+          "description": "SMS allowance"
+        },
+        "usms": {
+          "type": "boolean",
+          "description": "Unlimited SMS flag"
+        },
+        "price": {
+          "type": "number",
+          "description": "Monthly tariff fee in UZS"
+        },
+        "apps": {
+          "type": "array",
+          "description": "Unlimited social/messenger apps list"
+        },
+        "night": {
+          "type": "boolean",
+          "description": "Night VIP internet flag"
+        },
+        "ts": {
+          "type": "number",
+          "description": "Creation epoch milliseconds"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["id", "op", "name", "gb", "unl", "min", "umin", "sms", "usms", "price", "apps", "night", "ts", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public storefront contact and office pickup details",
+      "type": "object",
+      "properties": {
+        "tg": {
+          "type": "string",
+          "description": "Telegram manager username",
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "description": "Support phone number",
+          "maxLength": 40
+        },
+        "ch": {
+          "type": "string",
+          "description": "Official Telegram channel URL",
+          "maxLength": 200
+        },
+        "pickupAddress": {
+          "type": "string",
+          "description": "Office pickup address",
+          "maxLength": 250
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["tg", "phone", "ch", "pickupAddress", "updatedAt"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Customer SIM number purchase order",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Order ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the buyer",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "num": {
+          "type": "string",
+          "description": "Ordered 9-digit SIM number",
+          "minLength": 9,
+          "maxLength": 9,
+          "pattern": "^[0-9]{9}$"
+        },
+        "op": {
+          "type": "string",
+          "description": "Operator name",
+          "enum": ["Ucell", "Beeline", "Uzmobile", "Mobiuz", "Humans"],
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "cat": {
+          "type": "string",
+          "description": "Category tier",
+          "enum": ["simple", "bronza", "silver", "gold"],
+          "minLength": 4,
+          "maxLength": 12
+        },
+        "number_price": {
+          "type": "number",
+          "description": "Number price in UZS"
+        },
+        "tariff_id": {
+          "type": "string",
+          "description": "Selected tariff ID",
+          "maxLength": 128
+        },
+        "tariff_name": {
+          "type": "string",
+          "description": "Selected tariff name",
+          "maxLength": 100
+        },
+        "tariff_price": {
+          "type": "number",
+          "description": "Tariff monthly fee"
+        },
+        "customer_name": {
+          "type": "string",
+          "description": "Buyer full name",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "customer_phone": {
+          "type": "string",
+          "description": "Buyer 9-digit phone number",
+          "minLength": 9,
+          "maxLength": 9,
+          "pattern": "^[0-9]{9}$"
+        },
+        "delivery_type": {
+          "type": "string",
+          "description": "Delivery method",
+          "enum": ["delivery", "pickup"],
+          "minLength": 6,
+          "maxLength": 10
+        },
+        "delivery_fee": {
+          "type": "number",
+          "description": "Delivery fee (always 0)"
+        },
+        "note": {
+          "type": "string",
+          "description": "Customer note or address",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "Order workflow status",
+          "enum": ["new", "confirmed", "completed", "cancelled"],
+          "minLength": 3,
+          "maxLength": 12
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "num",
+        "op",
+        "cat",
+        "number_price",
+        "tariff_id",
+        "tariff_name",
+        "tariff_price",
+        "customer_name",
+        "customer_phone",
+        "delivery_type",
+        "delivery_fee",
+        "note",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserFavorite": {
+      "title": "UserFavorite",
+      "description": "Bookmarked SIM number owned by a specific user",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "num": {
+          "type": "string",
+          "description": "9-digit SIM number",
+          "minLength": 9,
+          "maxLength": 9,
+          "pattern": "^[0-9]{9}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["ownerUid", "num", "createdAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Isolated PII profile for authenticated users",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Verified 9-digit phone number",
+          "minLength": 9,
+          "maxLength": 9,
+          "pattern": "^[0-9]{9}$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["ownerUid", "phone", "updatedAt"]
+    },
+    "BotConfig": {
+      "title": "BotConfig",
+      "description": "Admin-managed Telegram bot configuration",
+      "type": "object",
+      "properties": {
+        "welcome_message": { "type": "string", "maxLength": 2000 },
+        "contact_request_message": { "type": "string", "maxLength": 1000 },
+        "contact_button_text": { "type": "string", "maxLength": 80 },
+        "otp_message_template": { "type": "string", "maxLength": 1000 },
+        "otp_ttl_minutes": { "type": "number" },
+        "phone_mismatch_message": { "type": "string", "maxLength": 1000 },
+        "sub_message": { "type": "string", "maxLength": 1000 },
+        "sub_check_button_text": { "type": "string", "maxLength": 80 },
+        "sub_success_message": { "type": "string", "maxLength": 500 },
+        "sub_fail_message": { "type": "string", "maxLength": 500 },
+        "help_message": { "type": "string", "maxLength": 2000 },
+        "fallback_message": { "type": "string", "maxLength": 1000 },
+        "menu_header_message": { "type": "string", "maxLength": 1000 },
+        "web_button_text": { "type": "string", "maxLength": 80 },
+        "web_button_url": { "type": "string", "maxLength": 300 },
+        "show_web_button": { "type": "boolean" },
+        "require_subscription": { "type": "boolean" },
+        "notify_admin_orders": { "type": "boolean" },
+        "bot_enabled": { "type": "boolean" },
+        "bot_commands": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["welcome_message", "bot_enabled", "require_subscription", "updatedAt"]
+    },
+    "BotButton": {
+      "title": "BotButton",
+      "description": "Admin-managed Telegram bot keyboard/inline button",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["reply", "inline_url", "inline_callback", "inline_webapp"], "maxLength": 24 },
+        "url": { "type": "string", "maxLength": 300 },
+        "response_text": { "type": "string", "maxLength": 2000 },
+        "row_num": { "type": "number" },
+        "row_order": { "type": "number" },
+        "is_active": { "type": "number" },
+        "created_at": { "type": "number" }
+      },
+      "required": ["id", "label", "type", "url", "response_text", "row_num", "row_order", "is_active", "created_at"]
+    },
+    "MandatoryChannel": {
+      "title": "MandatoryChannel",
+      "description": "Mandatory Telegram subscription channel",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "chat_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "invite_link": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "is_active": { "type": "number" },
+        "created_at": { "type": "number" }
+      },
+      "required": ["id", "title", "chat_id", "invite_link", "is_active", "created_at"]
+    },
+    "BotUserRecord": {
+      "title": "BotUserRecord",
+      "description": "Telegram bot user record (admin-only PII)",
+      "type": "object",
+      "properties": {
+        "chat_id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[0-9\\-]+$" },
+        "phone": { "type": "string", "maxLength": 15 },
+        "username": { "type": "string", "maxLength": 100 },
+        "first_name": { "type": "string", "maxLength": 100 },
+        "last_name": { "type": "string", "maxLength": 100 },
+        "is_blocked": { "type": "number" },
+        "created_at": { "type": "number" },
+        "last_seen_at": { "type": "number" }
+      },
+      "required": ["chat_id", "username", "first_name", "last_name", "is_blocked", "created_at", "last_seen_at"]
+    },
+    "BroadcastRecord": {
+      "title": "BroadcastRecord",
+      "description": "Telegram bot broadcast history",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "button_label": { "type": "string", "maxLength": 80 },
+        "button_url": { "type": "string", "maxLength": 300 },
+        "target": { "type": "string", "enum": ["all", "verified"], "maxLength": 16 },
+        "total_count": { "type": "number" },
+        "sent_count": { "type": "number" },
+        "failed_count": { "type": "number" },
+        "created_at": { "type": "number" }
+      },
+      "required": ["id", "text", "button_label", "button_url", "target", "total_count", "sent_count", "failed_count", "created_at"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Server/owner-provisioned admin role lookup document",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "AuctionLot": {
+      "title": "AuctionLot",
+      "description": "SIM phone number auction lot managed by admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "num": { "type": "string", "minLength": 9, "maxLength": 9, "pattern": "^[0-9]{9}$" },
+        "op": { "type": "string", "enum": ["Ucell", "Beeline", "Uzmobile", "Mobiuz", "Humans"], "minLength": 4, "maxLength": 20 },
+        "cat": { "type": "string", "enum": ["simple", "bronza", "silver", "gold"], "minLength": 4, "maxLength": 12 },
+        "start_price": { "type": "number" },
+        "min_step": { "type": "number" },
+        "buy_now_price": { "type": "number" },
+        "current_price": { "type": "number" },
+        "leader_phone": { "type": "string", "maxLength": 15 },
+        "bid_count": { "type": "number" },
+        "starts_at": { "type": "number" },
+        "ends_at": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "ended", "cancelled"], "minLength": 4, "maxLength": 12 },
+        "winner_order_id": { "type": "string", "maxLength": 128 },
+        "created_at": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "num", "op", "cat", "start_price", "min_step", "buy_now_price",
+        "current_price", "bid_count", "starts_at", "ends_at", "status", "created_at", "updatedAt"
+      ]
+    },
+    "AuctionBid": {
+      "title": "AuctionBid",
+      "description": "Bid placed on a SIM phone number auction lot",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "auction_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bidder_phone": { "type": "string", "minLength": 9, "maxLength": 9, "pattern": "^[0-9]{9}$" },
+        "amount": { "type": "number" },
+        "created_at": { "type": "number" }
+      },
+      "required": ["id", "auction_id", "ownerUid", "bidder_phone", "amount", "created_at"]
+    }
+  },
+  "firestore": {
+    "/numbers/{numId}": {
+      "schema": { "$ref": "#/entities/SimNumber" },
+      "description": "Available and sold SIM numbers"
+    },
+    "/tariffs/{tariffId}": {
+      "schema": { "$ref": "#/entities/Tariff" },
+      "description": "Operator tariff plans"
+    },
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Public storefront contact and pickup settings"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Customer SIM purchase orders"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Isolated PII profile per authenticated user"
+    },
+    "/users/{userId}/favorites/{numId}": {
+      "schema": { "$ref": "#/entities/UserFavorite" },
+      "description": "User favorite SIM numbers"
+    },
+    "/bot_config/{configId}": {
+      "schema": { "$ref": "#/entities/BotConfig" },
+      "description": "Admin-only Telegram bot settings"
+    },
+    "/bot_buttons/{buttonId}": {
+      "schema": { "$ref": "#/entities/BotButton" },
+      "description": "Admin-only Telegram bot buttons"
+    },
+    "/mandatory_channels/{channelId}": {
+      "schema": { "$ref": "#/entities/MandatoryChannel" },
+      "description": "Admin-only mandatory subscription channels"
+    },
+    "/bot_users/{chatId}": {
+      "schema": { "$ref": "#/entities/BotUserRecord" },
+      "description": "Admin-only Telegram bot user directory"
+    },
+    "/broadcasts/{broadcastId}": {
+      "schema": { "$ref": "#/entities/BroadcastRecord" },
+      "description": "Admin-only broadcast logs"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin role assignment lookup"
+    },
+    "/auctions/{auctionId}": {
+      "schema": { "$ref": "#/entities/AuctionLot" },
+      "description": "SIM phone number auction lots"
+    },
+    "/auctions/{auctionId}/bids/{bidId}": {
+      "schema": { "$ref": "#/entities/AuctionBid" },
+      "description": "Bids placed on SIM number auctions"
+    }
+  }
+}
